@@ -1,0 +1,42 @@
+name: Java CI und Linter
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-and-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+
+      - name: Java installieren
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Java-Version ausgeben
+        run: java -version
+
+      - name: Initiale NumberCalculator.java kompilieren
+        run: |
+          mkdir -p build/original
+          javac -d build/original original/NumberCalculator.java
+
+      - name: Verbesserte NumberCalculator.java kompilieren
+        run: |
+          mkdir -p build/fixed
+          javac -d build/fixed NumberCalculator.java
+
+      - name: Linter auf initiale Version ausführen
+        run: |
+          chmod +x linter.sh
+          echo "--- original/NumberCalculator.java ---"
+          ./linter.sh original/NumberCalculator.java
+
+      - name: Linter auf verbesserte Version ausführen
+        run: |
+          echo "--- NumberCalculator.java ---"
+          ./linter.sh NumberCalculator.java
